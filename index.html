@@ -15,10 +15,10 @@
   --line:#2a5238; --ink:#f4f1df; --muted:#b9c9ae; --gold:#f2c14e; --gold2:#ffdf8a;
   --green:#35d07f; --emerald:#0e7a4a; --red:#ff5d5d; --blue:#57c7ff; --purple:#b78cff;
   --shadow:0 18px 40px rgba(0,0,0,.45);
-  /* Bottom reserved space: sticky ad + nav kabhi content ko cover nahi karte */
+  /* Bottom reserved space: nav kabhi content ko cover nahi karta */
   --safe-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  --sticky-ad-h:78px; --ad-gap:8px; --nav-h:72px;
-  --bottom-stack-h:calc(var(--sticky-ad-h) + var(--ad-gap) + var(--nav-h) + 10px + var(--safe-bottom));
+  --nav-h:72px;
+  --bottom-stack-h:calc(var(--nav-h) + 10px + var(--safe-bottom));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -28,8 +28,6 @@ body{margin:0;background:
   linear-gradient(180deg,var(--bg2),var(--bg) 420px);
   color:var(--ink);font-family:Barlow,system-ui,sans-serif;
   height:100vh;height:100dvh;overflow:hidden;}
-/* Ad band ho jaye to reserved jagah bhi khatam — content ko poori height milti hai */
-body.ad-closed{--sticky-ad-h:0px;--ad-gap:0px}
 button{font:inherit;cursor:pointer;min-height:44px}
 button:disabled{opacity:.45;cursor:not-allowed}
 a{color:var(--gold2)}
@@ -90,17 +88,6 @@ h1 .gold{color:var(--gold)}
 .ad-slot b{display:block;color:var(--gold2);letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-bottom:6px}
 .ad-slot iframe{max-width:100%;border:0}
 .ad-top{margin:2px 0 14px;min-height:70px}
-.ad-rect{max-width:336px;margin-left:auto;margin-right:auto;min-height:286px}
-.sticky-ad{position:fixed;left:50%;transform:translateX(-50%);z-index:45;
-  bottom:calc(10px + var(--nav-h) + var(--ad-gap) + var(--safe-bottom));
-  width:min(348px,calc(100% - 16px));height:var(--sticky-ad-h);padding:18px 34px 8px 10px;
-  border:1px solid var(--line);border-radius:14px;background:rgba(10,26,17,.97);
-  box-shadow:var(--shadow);text-align:center;overflow:hidden}
-.sticky-ad .adlabel{position:absolute;top:4px;left:0;right:0;color:var(--gold2);letter-spacing:.14em;font-size:10px;font-weight:800;text-transform:uppercase}
-.sticky-ad iframe{max-width:100%;border:0}
-.sticky-ad.hidden{display:none}
-.ad-close{position:absolute;top:3px;right:5px;width:28px;height:28px;min-height:28px;border-radius:9px;border:1px solid var(--line);
-  background:#ffffff14;color:var(--ink);font-weight:900;line-height:1;z-index:2;padding:0}
 .sec{margin-top:26px}
 .sec-h{font-size:30px}
 .sec-sub{color:var(--muted);margin:-2px 0 14px;line-height:1.5}
@@ -239,7 +226,7 @@ nav.bottom button.on{background:linear-gradient(180deg,#1d5c38,#123d24);color:va
     <div class="rank" id="hudRank">⭐ Rookie Fan</div>
   </div>
 
-  <!-- Advertisement: top banner -->
+  <!-- Advertisement: header native bar (sirf ek banner ad) -->
   <div class="ad-slot ad-top" aria-label="Advertisement">
     <b>Advertisement</b>
     <div id="container-9719bad549cda7162866d020cb81b236"></div>
@@ -317,14 +304,6 @@ nav.bottom button.on{background:linear-gradient(180deg,#1d5c38,#123d24);color:va
       </div>
     </div>
 
-    <!-- Advertisement: in-content banner -->
-    <div class="ad-slot ad-rect" aria-label="Advertisement">
-      <b>Advertisement</b>
-      <script>
-        atOptions = {'key':'9fdb7054f793ada48d1be6bea365779b','format':'iframe','height':250,'width':300,'params':{}};
-      </script>
-      <script data-cfasync="false" src="https://bicea.org/22/9fdb7054f793ada48d1be6bea365779b"></script>
-    </div>
   </section>
 
   <!-- LEVELS -->
@@ -457,15 +436,6 @@ nav.bottom button.on{background:linear-gradient(180deg,#1d5c38,#123d24);color:va
   <button data-go="shop"><span class="ic">🛒</span>Shop</button>
 </nav>
 
-<!-- Advertisement: sticky bottom banner -->
-<div class="sticky-ad" id="stickyAd" aria-label="Advertisement">
-  <button class="ad-close" id="stickyAdClose" type="button" aria-label="Ad band karo">×</button>
-  <span class="adlabel">Advertisement</span>
-  <script>
-    atOptions = {'key':'ed693e4e819f981b7b9639972e69738b','format':'iframe','height':50,'width':320,'params':{}};
-  </script>
-  <script data-cfasync="false" src="https://bicea.org/22/ed693e4e819f981b7b9639972e69738b"></script>
-</div>
 
 <!-- Modal -->
 <div class="overlay" id="overlay"><div class="modal" id="modalBox"></div></div>
@@ -837,7 +807,7 @@ document.querySelectorAll(".buy").forEach(function(b){b.addEventListener("click"
   $("buyCancel").onclick=closeModal;
   $("buyDemo").onclick=function(){
     S.coins+=coins;S.gems+=gems;
-    if(name.indexOf("No Ads")===0){S.noAds=true;document.querySelectorAll(".ad-slot,.sticky-ad").forEach(function(a){a.style.display="none"});document.body.classList.add("ad-closed");toast("🚫 No Ads on ho gaya — ab ads nahi aayenge!")}
+    if(name.indexOf("No Ads")===0){S.noAds=true;document.querySelectorAll(".ad-slot").forEach(function(a){a.style.display="none"});toast("🚫 No Ads on ho gaya — ab ads nahi aayenge!")}
     hud();closeModal();
     rewardModal("🎉","Pack Mil Gaya!",(coins?["🪙 +"+coins.toLocaleString()+" coins"]:[]).concat(gems?["💎 +"+gems+" gems"]:[]),"Shukriya!");
   };
@@ -846,9 +816,6 @@ $("btnHeartsAd").addEventListener("click",function(){
   showAd("rewarded",function(){S.hearts=5;hud();toast("❤️ Hearts full ho gaye!")});
 });
 
-$("stickyAdClose").addEventListener("click",function(){
-  $("stickyAd").classList.add("hidden");document.body.classList.add("ad-closed");
-});
 renderLevels();hud();
 </script>
 </body>
