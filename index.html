@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Doomsday Fan Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07120d; --bg2:#0b1d13; --panel:#10241a; --panel2:#16301f;
+  --line:#2a5238; --ink:#f4f1df; --muted:#b9c9ae; --gold:#f2c14e; --gold2:#ffdf8a;
+  --green:#35d07f; --emerald:#0e7a4a; --red:#ff5d5d; --blue:#57c7ff; --purple:#b78cff;
+  --shadow:0 18px 40px rgba(0,0,0,.45);
+  /* Bottom reserved space: sticky ad + nav kabhi content ko cover nahi karte */
+  --safe-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  --sticky-ad-h:78px; --ad-gap:8px; --nav-h:72px;
+  --bottom-stack-h:calc(var(--sticky-ad-h) + var(--ad-gap) + var(--nav-h) + 10px + var(--safe-bottom));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(53,208,127,.20),transparent 60%),
+  radial-gradient(700px 420px at -10% 30%,rgba(242,193,78,.12),transparent 55%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+  color:var(--ink);font-family:Barlow,system-ui,sans-serif;
+  height:100vh;height:100dvh;overflow:hidden;}
+/* Ad band ho jaye to reserved jagah bhi khatam — content ko poori height milti hai */
+body.ad-closed{--sticky-ad-h:0px;--ad-gap:0px}
+button{font:inherit;cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+a{color:var(--gold2)}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 16px 26px;
+  height:calc(100vh - var(--bottom-stack-h));height:calc(100dvh - var(--bottom-stack-h));
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scroll-padding-top:72px;scroll-padding-bottom:18px}
+/* HUD */
+.hud{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;justify-content:space-between;
+  padding:10px 2px;background:linear-gradient(180deg,rgba(7,18,13,.96),rgba(7,18,13,.82));backdrop-filter:blur(8px)}
+.pill{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px 6px 7px;font-weight:800;font-size:15px;min-height:40px}
+.pill .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#0006}
+.pill small{color:var(--muted);font-weight:600}
+.pill button{border:0;background:var(--gold);color:#241a02;border-radius:999px;width:26px;height:26px;min-height:26px;font-weight:900;line-height:1}
+.hud .spacer{flex:1}
+.rank{font-family:"Barlow Condensed";letter-spacing:.06em;text-transform:uppercase;color:var(--gold2);font-size:15px}
+/* Screens */
+.screen{display:none;animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Hero */
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:
+  radial-gradient(circle at 78% 40%,rgba(53,208,127,.35),transparent 42%),
+  linear-gradient(135deg,#0d2b1a,#07150e 65%);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.4px);background-size:14px 14px;opacity:.25;pointer-events:none}
+.hero-in{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr .75fr;gap:8px;align-items:center;padding:26px 26px 22px}
+.kicker{display:inline-block;background:var(--gold);color:#241a02;font-weight:800;font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;border-radius:6px;padding:4px 9px;transform:rotate(-1.5deg)}
+h1{font-family:Bangers,cursive;font-weight:400;font-size:clamp(46px,9vw,84px);line-height:1.04;margin:12px 0 10px;letter-spacing:.02em;
+  color:var(--ink);text-shadow:3px 3px 0 #0e7a4a,6px 6px 0 rgba(0,0,0,.45)}
+h1 .gold{color:var(--gold)}
+.hero p{color:var(--muted);font-size:17px;line-height:1.45;margin:8px 0 16px;max-width:46ch}
+.hero p b{color:var(--ink)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;box-shadow:0 6px 0 #9a7414}
+.btn-gold:active{transform:translateY(3px);box-shadow:0 3px 0 #9a7414}
+.btn-green{background:linear-gradient(180deg,#4ce08f,var(--emerald));color:#04150b;box-shadow:0 6px 0 #07472a}
+.btn-green:active{transform:translateY(3px);box-shadow:0 3px 0 #07472a}
+.btn-ghost{background:#ffffff14;color:var(--ink);border:1px solid var(--line)}
+.btn-block{width:100%}
+.hero-art{display:grid;place-items:center}
+.hero-art svg{width:min(300px,62vw);height:auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+.hero-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hstat{background:#0007;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.hstat b{display:block;color:var(--ink);font-size:17px}
+/* Cards & sections */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.card h2,.sec-h{font-family:"Barlow Condensed";font-size:26px;letter-spacing:.03em;text-transform:uppercase;margin:0 0 6px}
+.card p{color:var(--muted);line-height:1.5;margin:0 0 14px}
+.mode-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;margin-bottom:10px}
+.progress{height:12px;background:#0008;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),var(--green),var(--gold));border-radius:99px;transition:width .5s}
+.ad-slot{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;text-align:center;color:var(--muted);background:#ffffff08;overflow:hidden}
+.ad-slot b{display:block;color:var(--gold2);letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-bottom:6px}
+.ad-slot iframe{max-width:100%;border:0}
+.ad-top{margin:2px 0 14px;min-height:70px}
+.ad-rect{max-width:336px;margin-left:auto;margin-right:auto;min-height:286px}
+.sticky-ad{position:fixed;left:50%;transform:translateX(-50%);z-index:45;
+  bottom:calc(10px + var(--nav-h) + var(--ad-gap) + var(--safe-bottom));
+  width:min(348px,calc(100% - 16px));height:var(--sticky-ad-h);padding:18px 34px 8px 10px;
+  border:1px solid var(--line);border-radius:14px;background:rgba(10,26,17,.97);
+  box-shadow:var(--shadow);text-align:center;overflow:hidden}
+.sticky-ad .adlabel{position:absolute;top:4px;left:0;right:0;color:var(--gold2);letter-spacing:.14em;font-size:10px;font-weight:800;text-transform:uppercase}
+.sticky-ad iframe{max-width:100%;border:0}
+.sticky-ad.hidden{display:none}
+.ad-close{position:absolute;top:3px;right:5px;width:28px;height:28px;min-height:28px;border-radius:9px;border:1px solid var(--line);
+  background:#ffffff14;color:var(--ink);font-weight:900;line-height:1;z-index:2;padding:0}
+.sec{margin-top:26px}
+.sec-h{font-size:30px}
+.sec-sub{color:var(--muted);margin:-2px 0 14px;line-height:1.5}
+/* Levels */
+.chapter{margin-top:20px}
+.chapter h3{font-family:"Barlow Condensed";text-transform:uppercase;letter-spacing:.05em;font-size:21px;margin:0 0 10px;color:var(--gold2)}
+.lvl-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.lvl{aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  font-family:"Barlow Condensed";font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative}
+.lvl .stars{font-size:11px;color:var(--gold);letter-spacing:2px;line-height:1}
+.lvl.done{background:linear-gradient(180deg,#1d5c38,#123d24);border-color:var(--green)}
+.lvl.current{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;border-color:var(--gold);box-shadow:0 0 0 3px #f2c14e44,0 10px 22px rgba(0,0,0,.4)}
+.lvl.locked{opacity:.45}
+.lvl .adtag{position:absolute;top:-7px;right:-5px;background:var(--purple);color:#1c0b38;font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;font-family:Barlow}
+/* Game */
+.game-head{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.game-head .title{font-family:"Barlow Condensed";font-size:24px;text-transform:uppercase;letter-spacing:.04em}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px}
+.timerbar{height:10px;background:#0008;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.timerbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green));transition:width .2s linear}
+.timerbar.low i{background:linear-gradient(90deg,#ff8a5d,var(--red))}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin:8px 2px 0;font-weight:600}
+.qcard{margin-top:14px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:24px 20px;box-shadow:var(--shadow)}
+.qcard .cat{display:inline-block;background:#35d07f22;color:var(--green);border:1px solid #35d07f55;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.qtext{font-size:clamp(22px,5vw,30px);font-weight:800;line-height:1.3;margin:14px 0 4px}
+.hintbox{display:none;margin-top:12px;background:#f2c14e1c;border:1px solid #f2c14e66;border-radius:12px;padding:11px 14px;color:var(--gold2);line-height:1.45}
+.hintbox.on{display:block}
+.opts{display:grid;gap:11px;margin-top:18px}
+.opt{text-align:left;background:#0a1c11;border:1.5px solid var(--line);color:var(--ink);border-radius:15px;padding:15px 16px;font-size:17px;font-weight:700;display:flex;gap:12px;align-items:center}
+.opt .letter{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:#ffffff14;display:grid;place-items:center;font-family:"Barlow Condensed";font-size:17px}
+.opt:hover{border-color:var(--green)}
+.opt.correct{background:#14532d;border-color:var(--green)}
+.opt.wrong{background:#571d1d;border-color:var(--red);animation:shake .35s}
+.opt.dim{opacity:.4}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lifelines{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.life{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;padding:11px 6px;font-weight:800;font-size:14px;line-height:1.25}
+.life small{display:block;color:var(--gold2);font-weight:700;font-size:12px;margin-top:2px}
+.feedback{display:none;margin-top:16px;border-radius:16px;padding:16px;line-height:1.5}
+.feedback.on{display:block}
+.feedback.good{background:#14532d66;border:1px solid var(--green)}
+.feedback.bad{background:#571d1d66;border:1px solid var(--red)}
+.feedback h3{margin:0 0 4px;font-family:"Barlow Condensed";font-size:24px;text-transform:uppercase;letter-spacing:.04em}
+.feedback p{margin:0 0 14px;color:#e8ecd9}
+/* Puzzle */
+.tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 6px}
+.tile{width:48px;height:54px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(180deg,#1d3a28,#10241a);
+  color:var(--ink);font-family:"Barlow Condensed";font-size:26px;font-weight:700;box-shadow:0 4px 0 #0009}
+.tile.used{opacity:.25}
+.slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;min-height:56px}
+.slot{width:48px;height:54px;border-radius:11px;border:1.5px dashed #4a6b52;display:grid;place-items:center;
+  font-family:"Barlow Condensed";font-size:26px;font-weight:700;color:var(--gold2);background:#0006}
+.slot.filled{border-style:solid;border-color:var(--gold)}
+/* Rewards / shop / fan */
+.codebox{display:flex;gap:10px;flex-wrap:wrap}
+.codebox .code{flex:1;min-width:160px;background:#0008;border:1.5px dashed var(--gold);border-radius:13px;padding:13px;text-align:center;
+  font-family:"Barlow Condensed";font-size:26px;letter-spacing:.18em;color:var(--gold2)}
+input[type=text]{width:100%;background:#0a1c11;border:1.5px solid var(--line);border-radius:13px;color:var(--ink);
+  padding:14px;font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+input[type=text]:focus{outline:2px solid var(--green)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+td:last-child,th:last-child{text-align:right;font-weight:800;color:var(--gold2)}
+.wheel-wrap{display:grid;place-items:center;gap:14px}
+.wheel-box{position:relative;width:240px;height:240px}
+.wheel{width:100%;height:100%;border-radius:50%;border:8px solid var(--gold);transition:transform 4.2s cubic-bezier(.12,.8,.08,1);
+  background:conic-gradient(#14532d 0 45deg,#7a5a10 45deg 90deg,#123d24 90deg 135deg,#5b3a8a 135deg 180deg,#14532d 180deg 225deg,#7a5a10 225deg 270deg,#123d24 270deg 315deg,#8a2f2f 315deg 360deg)}
+.wheel::after{content:"SPIN";position:absolute;inset:88px;background:var(--bg2);border:3px solid var(--gold);border-radius:50%;
+  display:grid;place-items:center;font-family:Bangers;font-size:24px;color:var(--gold2);letter-spacing:.05em}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;
+  border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--gold)}
+.wheel-labels{position:absolute;inset:0;z-index:1}
+.wheel-labels span{position:absolute;left:50%;top:50%;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 3px #000}
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pack{text-align:center}
+.pack .big{font-size:44px;line-height:1;margin:6px 0}
+.pack .amt{font-family:"Barlow Condensed";font-size:28px;font-weight:700}
+.pack .price{color:var(--muted);margin:2px 0 14px}
+.pack.hot{border-color:var(--gold);box-shadow:0 0 0 2px #f2c14e55,var(--shadow)}
+.tag{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 8px}
+.note{color:var(--muted);font-size:13.5px;line-height:1.55}
+footer{margin-top:34px;color:var(--muted);font-size:13.5px;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+/* Bottom nav */
+nav.bottom{position:fixed;left:50%;transform:translateX(-50%);z-index:40;height:var(--nav-h);bottom:calc(10px + var(--safe-bottom));
+  width:min(640px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  background:rgba(10,26,17,.96);border:1px solid var(--line);border-radius:20px;padding:8px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+nav.bottom button{border:0;background:transparent;color:var(--muted);border-radius:13px;font-size:12px;font-weight:800;padding:7px 2px;line-height:1.2}
+nav.bottom button .ic{display:block;font-size:21px;margin-bottom:2px}
+nav.bottom button.on{background:linear-gradient(180deg,#1d5c38,#123d24);color:var(--ink)}
+/* Modal / toast */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(2,8,5,.78);display:none;place-items:center;padding:18px}
+.overlay.on{display:grid}
+.modal{width:min(440px,100%);background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:24px;padding:24px 22px;box-shadow:var(--shadow);text-align:center;max-height:88vh;overflow:auto}
+.modal h2{font-family:Bangers;font-weight:400;font-size:38px;margin:6px 0 6px;letter-spacing:.03em}
+.modal p{color:var(--muted);line-height:1.55;margin:0 0 16px}
+.modal .big-ic{font-size:56px;line-height:1}
+.stars-big{font-size:38px;color:var(--gold);letter-spacing:8px;text-shadow:0 3px 0 #0008}
+.reward-line{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.ad-creative{border-radius:16px;padding:26px 16px;margin-bottom:16px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#5b3a8a,#0e7a4a 60%,#b8860b);background-size:200% 200%;animation:admove 3s ease infinite alternate}
+@keyframes admove{from{background-position:0 0}to{background-position:100% 100%}}
+.ad-creative b{font-family:Bangers;font-weight:400;font-size:34px;letter-spacing:.04em;display:block}
+.ad-creative span{font-size:14px;opacity:.92}
+.ad-count{font-family:"Barlow Condensed";font-size:20px;color:var(--gold2);margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:calc(var(--bottom-stack-h) + 12px);transform:translate(-50%,16px);
+  z-index:70;background:var(--gold);color:#241a02;font-weight:800;border-radius:13px;padding:12px 18px;opacity:0;pointer-events:none;
+  transition:.25s;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){
+  .wrap{padding:8px 14px 24px}
+  .hud{padding:4px 2px}
+  .pill{min-height:36px;padding-top:4px;padding-bottom:4px}
+  .ad-top{min-height:56px;margin-bottom:10px;padding:8px 12px 10px}
+  .hero-in{grid-template-columns:1fr;padding:12px 18px 16px;gap:2px}
+  .hero-art{order:-1}.hero-art svg{width:80px}
+  h1{font-size:36px;margin:6px 0 4px}
+  .hero p{font-size:14.5px;line-height:1.38;margin:4px 0 12px}
+  .hero-stats{margin-top:12px}
+  .grid,.shop-grid{grid-template-columns:1fr}
+  .lvl-grid{grid-template-columns:repeat(4,1fr)}
+  .rank{display:none}
+  .pill{font-size:14px;padding-right:9px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="pill"><span class="ic">🪙</span><span id="hudCoins">250</span><button data-go="shop" aria-label="Coins khareedo">+</button></div>
+    <div class="pill"><span class="ic">💎</span><span id="hudGems">5</span></div>
+    <div class="pill"><span class="ic">❤️</span><span id="hudHearts">5</span><small>/5</small></div>
+    <div class="spacer"></div>
+    <div class="rank" id="hudRank">⭐ Rookie Fan</div>
+  </div>
+
+  <!-- Advertisement: top banner -->
+  <div class="ad-slot ad-top" aria-label="Advertisement">
+    <b>Advertisement</b>
+    <div id="container-9719bad549cda7162866d020cb81b236"></div>
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/9719bad549cda7162866d020cb81b236"></script>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen on" id="scr-home">
+    <div class="hero">
+      <div class="hero-in">
+        <div>
+          <span class="kicker">Unofficial Fan Quiz Game</span>
+          <h1>DOOMSDAY<br><span class="gold">FAN QUIZ</span></h1>
+          <p><b>Avengers: Doomsday</b> ke sab se bare fan ho? Doctor Doom, Avengers, Fantastic Four aur X-Men par <b>36 levels</b> ke sawal, word puzzles, coins aur rewards — har level ke saath multiverse ka safar aage barhta hai.</p>
+          <div class="cta-row">
+            <button class="btn btn-gold" id="btnContinue">▶ Level 1 Shuru Karo</button>
+            <button class="btn btn-ghost" data-go="levels">🗺️ Level Map</button>
+          </div>
+          <div class="hero-stats">
+            <div class="hstat"><b id="statDone">0 / 36</b>Levels complete</div>
+            <div class="hstat"><b id="statScore">0</b>Total score</div>
+            <div class="hstat"><b id="statStreak">0 🔥</b>Best streak</div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 300 300" role="img" aria-label="Green hooded masked villain illustration">
+            <circle cx="150" cy="140" r="118" fill="none" stroke="#35d07f" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>
+            <circle cx="150" cy="140" r="96" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".55"/>
+            <circle cx="150" cy="140" r="76" fill="#0a2415" opacity=".85"/>
+            <path d="M150 34 C96 34 74 84 78 132 L58 268 L242 268 L222 132 C226 84 204 34 150 34Z" fill="#0e5c38"/>
+            <path d="M150 34 C96 34 74 84 78 132 L88 200 L104 120 C108 76 124 52 150 46 C176 52 192 76 196 120 L212 200 L222 132 C226 84 204 34 150 34Z" fill="#128a52"/>
+            <path d="M150 62 C118 62 104 92 106 126 L114 176 C118 198 132 212 150 212 C168 212 182 198 186 176 L194 126 C196 92 182 62 150 62Z" fill="#c9ced6"/>
+            <path d="M150 62 C118 62 104 92 106 126 L110 158 L126 96 C132 76 140 68 150 66 C160 68 168 76 174 96 L190 158 L194 126 C196 92 182 62 150 62Z" fill="#e6eaf0"/>
+            <path d="M116 122 L140 116 L138 132 L118 134Z" fill="#07120d"/>
+            <path d="M184 122 L160 116 L162 132 L182 134Z" fill="#07120d"/>
+            <circle cx="129" cy="125" r="3.5" fill="#35d07f"/><circle cx="171" cy="125" r="3.5" fill="#35d07f"/>
+            <path d="M132 182 L168 182 L164 196 L136 196Z" fill="#8b939f"/>
+            <path d="M140 182 L140 196 M150 182 L150 196 M160 182 L160 196" stroke="#5c646f" stroke-width="3"/>
+            <circle cx="112" cy="100" r="4" fill="#8b939f"/><circle cx="188" cy="100" r="4" fill="#8b939f"/>
+            <circle cx="150" cy="78" r="4" fill="#8b939f"/>
+            <path d="M96 268 L118 214 L150 232 L182 214 L204 268Z" fill="#0a3d24"/>
+            <circle cx="150" cy="240" r="11" fill="none" stroke="#f2c14e" stroke-width="4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="mode-ic" style="background:#35d07f26">❓</div>
+        <h2>Quiz Levels</h2>
+        <p>36 levels, 3 chapters — Avengers, Fantastic Four + New Avengers, aur X-Men Multiverse. Har sahi jawab par coins, har 3 levels ke baad ek ad break.</p>
+        <div class="progress"><i id="homeProgress" style="width:0%"></i></div>
+        <p class="note" id="homeProgressTxt" style="margin:8px 0 14px">Abhi safar shuru nahi hua</p>
+        <button class="btn btn-green btn-block" data-go="levels">Levels Dekho</button>
+      </div>
+      <div class="card">
+        <div class="mode-ic" style="background:#f2c14e26">🧩</div>
+        <h2>Word Puzzle</h2>
+        <p>Ulte-seedhe letters ko jod kar hero, jagah ya team ka naam banao. Hint chahiye to chhota sa ad dekho, jawab mil jayega.</p>
+        <p class="note" id="puzzleProgressTxt">8 puzzles tumhara intezaar kar rahe hain</p>
+        <button class="btn btn-gold btn-block" id="btnPuzzle">Puzzle Khelo</button>
+      </div>
+      <div class="card">
+        <div class="mode-ic" style="background:#b78cff26">👥</div>
+        <h2>Referral Rewards</h2>
+        <p>Doston ko invite karo, dono ko coins milenge. Jitne zyada dost, utna bara reward — 10 doston par <b style="color:var(--gold2)">2,500 coins + 25 gems</b>.</p>
+        <button class="btn btn-ghost btn-block" data-go="rewards">Invite Karo</button>
+      </div>
+      <div class="card">
+        <div class="mode-ic" style="background:#57c7ff26">🎡</div>
+        <h2>Daily Spin + Chest</h2>
+        <p>Roz ka free spin aur reward chest kholo. Coins, gems aur extra hearts jeetne ka chance har din.</p>
+        <button class="btn btn-ghost btn-block" data-go="rewards">Reward Lo</button>
+      </div>
+    </div>
+
+    <!-- Advertisement: in-content banner -->
+    <div class="ad-slot ad-rect" aria-label="Advertisement">
+      <b>Advertisement</b>
+      <script>
+        atOptions = {'key':'9fdb7054f793ada48d1be6bea365779b','format':'iframe','height':250,'width':300,'params':{}};
+      </script>
+      <script data-cfasync="false" src="https://bicea.org/22/9fdb7054f793ada48d1be6bea365779b"></script>
+    </div>
+  </section>
+
+  <!-- LEVELS -->
+  <section class="screen" id="scr-levels">
+    <h2 class="sec-h">🗺️ Level Map</h2>
+    <p class="sec-sub">Level complete karo, agla unlock hoga. <b style="color:var(--purple)">AD</b> wale level ke baad chhota ad break aayega — bilkul waisa jaisa tumne kaha tha: har 3 levels ke baad.</p>
+    <div id="levelMap"></div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="scr-game">
+    <div class="game-head">
+      <button class="icon-btn" id="btnQuit" aria-label="Wapas jao">←</button>
+      <div class="title" id="gameTitle">Level 1</div>
+      <div class="spacer" style="flex:1"></div>
+      <div class="pill"><span class="ic">⏱️</span><span id="timerTxt">25</span></div>
+    </div>
+    <div class="timerbar" id="timerBar"><i style="width:100%"></i></div>
+    <div class="qmeta"><span id="qChapter">Chapter 1</span><span id="qReward">Sahi jawab: +50 coins</span></div>
+    <div class="qcard">
+      <span class="cat" id="qCat">Avengers</span>
+      <div class="qtext" id="qText"></div>
+      <div class="hintbox" id="hintBox"></div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="lifelines">
+      <button class="life" id="lifeHint">💡 Hint<small>📺 Ad dekho — free</small></button>
+      <button class="life" id="lifeFifty">✂️ 50 : 50<small>🪙 40 coins</small></button>
+      <button class="life" id="lifeSkip">⏭️ Skip<small>💎 2 gems</small></button>
+    </div>
+  </section>
+
+  <!-- PUZZLE -->
+  <section class="screen" id="scr-puzzle">
+    <div class="game-head">
+      <button class="icon-btn" data-go="home" aria-label="Wapas jao">←</button>
+      <div class="title" id="puzzleTitle">Puzzle 1 / 8</div>
+      <div style="flex:1"></div>
+      <div class="pill"><span class="ic">🪙</span><span>+60</span></div>
+    </div>
+    <div class="qcard" style="text-align:center">
+      <span class="cat">Word Puzzle</span>
+      <div class="qtext" id="puzzleClue"></div>
+      <div class="slots" id="puzzleSlots"></div>
+      <div class="tiles" id="puzzleTiles"></div>
+      <div class="hintbox" id="puzzleHint" style="text-align:left"></div>
+      <div class="feedback" id="puzzleFeedback" style="text-align:left"></div>
+      <div class="lifelines" style="grid-template-columns:1fr 1fr">
+        <button class="life" id="puzzleHintBtn">💡 Hint<small>📺 Ad dekho — free</small></button>
+        <button class="life" id="puzzleClear">↩️ Letters Wapas<small>dobara try karo</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REWARDS -->
+  <section class="screen" id="scr-rewards">
+    <h2 class="sec-h">🎁 Rewards</h2>
+    <p class="sec-sub">Referral, daily chest aur spin — teeno jagah se coins aur gems kamao. Ye sab in-game coins hain, asal paisa nahi.</p>
+    <div class="grid" style="margin-top:0">
+      <div class="card">
+        <h2>👥 Referral System</h2>
+        <p>Tumhara invite code doston ko bhejo. Dost code use kare to <b style="color:var(--gold2)">dono ko 150 coins</b> milenge.</p>
+        <div class="codebox">
+          <div class="code" id="myCode">DOOM-••••</div>
+          <button class="btn btn-gold" id="btnCopyCode">Copy</button>
+        </div>
+        <button class="btn btn-green btn-block" id="btnCopyInvite" style="margin-top:12px">📋 Invite Message Copy Karo</button>
+        <p class="note" style="margin-top:14px">Dost ka code mila hai? Yahan likho, 150 coins bonus lo:</p>
+        <div class="codebox">
+          <input type="text" id="friendCode" placeholder="DOOM-XXXX" maxlength="12" style="flex:1;min-width:150px">
+          <button class="btn btn-gold" id="btnRedeem">Bonus Lo</button>
+        </div>
+        <table style="margin-top:16px">
+          <tr><th>Dost invite</th><th>Reward</th></tr>
+          <tr><td>1 dost</td><td>150 🪙</td></tr>
+          <tr><td>3 dost</td><td>500 🪙</td></tr>
+          <tr><td>5 dost</td><td>1,000 🪙 + 10 💎</td></tr>
+          <tr><td>10 dost</td><td>2,500 🪙 + 25 💎</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px;text-align:center">
+          <h2>🎁 Daily Chest</h2>
+          <div style="font-size:64px;line-height:1.1">🧰</div>
+          <p id="chestTxt">Aaj ka chest ready hai — 100 coins + 2 gems andar hain.</p>
+          <button class="btn btn-gold btn-block" id="btnChest">Chest Kholo</button>
+        </div>
+        <div class="card">
+          <h2 style="text-align:center">🎡 Lucky Spin</h2>
+          <div class="wheel-wrap">
+            <div class="wheel-box">
+              <div class="pointer"></div>
+              <div class="wheel" id="wheel"></div>
+              <div class="wheel-labels" id="wheelLabels"></div>
+            </div>
+            <button class="btn btn-green btn-block" id="btnSpin">Free Spin</button>
+            <p class="note" id="spinTxt" style="text-align:center;margin:0">Pehla spin bilkul free hai</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="screen" id="scr-shop">
+    <h2 class="sec-h">🛒 Shop</h2>
+    <p class="sec-sub">Coins, gems aur No-Ads pack. Ye demo version hai — asal Play Store app mein yahan in-app purchase hogi, yahan test ke liye coins free mil jayenge.</p>
+    <div class="shop-grid">
+      <div class="card pack"><div class="big">🪙</div><div class="amt">1,000 Coins</div><p class="price">Rs 280</p><button class="btn btn-gold btn-block buy" data-coins="1000" data-gems="0" data-name="1,000 Coins">Buy</button></div>
+      <div class="card pack hot"><span class="tag">Popular</span><div class="big">💰</div><div class="amt">5,500 Coins</div><p class="price">Rs 850</p><button class="btn btn-gold btn-block buy" data-coins="5500" data-gems="20" data-name="5,500 Coins + 20 Gems">Buy</button></div>
+      <div class="card pack"><div class="big">👑</div><div class="amt">15,000 Coins</div><p class="price">Rs 1,900</p><button class="btn btn-gold btn-block buy" data-coins="15000" data-gems="60" data-name="15,000 Coins + 60 Gems">Buy</button></div>
+      <div class="card pack"><div class="big">💎</div><div class="amt">50 Gems</div><p class="price">Rs 560</p><button class="btn btn-ghost btn-block buy" data-coins="0" data-gems="50" data-name="50 Gems">Buy</button></div>
+      <div class="card pack"><div class="big">❤️</div><div class="amt">Full Hearts</div><p class="price">📺 Ad dekho — free</p><button class="btn btn-green btn-block" id="btnHeartsAd">Ad Dekh Kar Lo</button></div>
+      <div class="card pack"><div class="big">🚫</div><div class="amt">No Ads Pack</div><p class="price">Rs 1,400 — hamesha ke liye</p><button class="btn btn-ghost btn-block buy" data-coins="2000" data-gems="10" data-name="No Ads Pack + bonus">Buy</button></div>
+    </div>
+  </section>
+
+  <footer>
+    <b>Doomsday Fan Quiz</b> ek unofficial fan-made game hai. Avengers, Doctor Doom aur tamam characters Marvel/Disney ke hain — ye page un se affiliated ya endorsed nahi hai. Coins aur gems sirf game ke andar ke points hain, in ki koi asal qeemat nahi.<br>
+    Sawalon ke facts: <a href="https://www.marvel.com/articles/movies/avengers-doomsday-cast-preview" target="_blank" rel="noopener">Marvel.com cast guide</a> · <a href="https://movies.disney.com/avengers-doomsday" target="_blank" rel="noopener">Disney Movies</a>
+  </footer>
+</div>
+
+<!-- Bottom nav -->
+<nav class="bottom" aria-label="Main">
+  <button data-go="home" class="on"><span class="ic">🏠</span>Home</button>
+  <button data-go="levels"><span class="ic">🗺️</span>Levels</button>
+  <button data-go="rewards"><span class="ic">🎁</span>Rewards</button>
+  <button data-go="shop"><span class="ic">🛒</span>Shop</button>
+</nav>
+
+<!-- Advertisement: sticky bottom banner -->
+<div class="sticky-ad" id="stickyAd" aria-label="Advertisement">
+  <button class="ad-close" id="stickyAdClose" type="button" aria-label="Ad band karo">×</button>
+  <span class="adlabel">Advertisement</span>
+  <script>
+    atOptions = {'key':'ed693e4e819f981b7b9639972e69738b','format':'iframe','height':50,'width':320,'params':{}};
+  </script>
+  <script data-cfasync="false" src="https://bicea.org/22/ed693e4e819f981b7b9639972e69738b"></script>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay"><div class="modal" id="modalBox"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ============ DATA: 36 levels, facts from Marvel.com / Disney ============ */
+/* [sawal, [options], sahi index, hint, explanation, category] */
+var QUESTIONS=[
+["Doctor Doom ka role kis actor ne play kiya hai?",["Chris Evans","Robert Downey Jr.","Tom Hiddleston","Pedro Pascal"],1,"Pehle ye Iron Man thay!","Robert Downey Jr. is baar hero nahi, villain Doctor Doom ban kar wapas aaye hain.","Doctor Doom"],
+["Doctor Doom ka asal naam kya hai?",["Victor von Doom","Tony Stark","Stephen Strange","Erik Lehnsherr"],0,"Naam mein 'von' aata hai.","Doom ka poora naam Victor von Doom hai.","Doctor Doom"],
+["Film ke directors kon hain?",["James Gunn","Taika Waititi","Russo Brothers","Jon Favreau"],2,"Infinity War aur Endgame bhi inhi ne banayi thi.","Anthony aur Joe Russo — Infinity War aur Endgame wale directors wapas aaye.","Film Facts"],
+["Avengers: Doomsday America mein kab release hui?",["4 July 2026","18 December 2026","1 May 2026","25 December 2025"],1,"December ke darmiyan mein.","Film 18 December 2026 ko theaters mein aayi.","Film Facts"],
+["Thor ka role kon play karta hai?",["Chris Evans","Paul Rudd","Chris Hemsworth","Simu Liu"],2,"2011 se yehi Thor hain.","Chris Hemsworth founding Avenger Thor ke tor par wapas hain.","Avengers"],
+["Steve Rogers ka role kis ka hai?",["Anthony Mackie","Chris Evans","Sebastian Stan","Wyatt Russell"],1,"Original Captain America.","Chris Evans Steve Rogers ke tor par wapas aaye hain.","Avengers"],
+["Naya Captain America (Sam Wilson) kon hai?",["Danny Ramirez","Anthony Mackie","Don Cheadle","Winston Duke"],1,"Pehle ye Falcon thay.","Anthony Mackie Sam Wilson / Captain America hain.","Avengers"],
+["Ant-Man (Scott Lang) ka actor kon hai?",["Paul Rudd","Joseph Quinn","David Harbour","Lewis Pullman"],0,"Comedy ke king bhi hain.","Paul Rudd Scott Lang / Ant-Man hain.","Avengers"],
+["Shang-Chi ka role kis ne kiya?",["Simu Liu","Tenoch Huerta","Channing Tatum","James Marsden"],0,"Ten Rings wale hero.","Simu Liu Shang-Chi hain.","Avengers"],
+["Loki ka mashhoor actor kon hai?",["Alan Cumming","Tom Hiddleston","Kelsey Grammer","Ian McKellen"],1,"God of Mischief.","Tom Hiddleston Loki ke tor par wapas hain.","Avengers"],
+["Shuri (Black Panther) ka role kis ka hai?",["Florence Pugh","Vanessa Kirby","Letitia Wright","Hannah John-Kamen"],2,"Wakanda ki genius princess.","Letitia Wright Shuri hain.","Avengers"],
+["Naya Falcon (Joaquin Torres) kon hai?",["Danny Ramirez","Wyatt Russell","Ebon Moss-Bachrach","Joseph Quinn"],0,"Sam Wilson ke saathi.","Danny Ramirez Joaquin Torres / Falcon hain.","Avengers"],
+["Reed Richards (Mister Fantastic) kon hai?",["Pedro Pascal","Robert Downey Jr.","Paul Rudd","Chris Hemsworth"],0,"The Mandalorian wale actor.","Pedro Pascal Fantastic Four ke leader Reed Richards hain.","Fantastic Four"],
+["Sue Storm (Invisible Woman) ka role kis ka hai?",["Florence Pugh","Vanessa Kirby","Rebecca Romijn","Letitia Wright"],1,"Invisible hone ki power.","Vanessa Kirby Sue Storm hain.","Fantastic Four"],
+["Johnny Storm (Human Torch) kon hai?",["Joseph Quinn","Simu Liu","Channing Tatum","Danny Ramirez"],0,"'Flame on!' wale hero.","Joseph Quinn Johnny Storm / Human Torch hain.","Fantastic Four"],
+["Ben Grimm (The Thing) ka actor kon hai?",["David Harbour","Ebon Moss-Bachrach","Winston Duke","Lewis Pullman"],1,"Pathar jaisi body wale hero.","Ebon Moss-Bachrach Ben Grimm / The Thing hain.","Fantastic Four"],
+["Yelena Belova ka role kis ne kiya?",["Vanessa Kirby","Hannah John-Kamen","Florence Pugh","Rebecca Romijn"],2,"Black Widow ki behen.","Florence Pugh Yelena Belova hain, New Avengers ki leader.","New Avengers"],
+["Bucky Barnes (Winter Soldier) kon hai?",["Sebastian Stan","Wyatt Russell","Chris Evans","Anthony Mackie"],0,"Metal arm wale dost.","Sebastian Stan Bucky Barnes hain.","New Avengers"],
+["Red Guardian (Alexei) ka actor kon hai?",["David Harbour","Kelsey Grammer","Alan Cumming","Ian McKellen"],0,"Stranger Things ke Hopper.","David Harbour Alexei / Red Guardian hain.","New Avengers"],
+["John Walker ka role kis ka hai?",["Lewis Pullman","Wyatt Russell","Danny Ramirez","Joseph Quinn"],1,"Thodi dair ke Captain America bhi rahe.","Wyatt Russell John Walker hain.","New Avengers"],
+["Bob Reynolds ka actor kon hai?",["Lewis Pullman","Paul Rudd","Simu Liu","James Marsden"],0,"Thunderbolts ke sab se powerful member.","Lewis Pullman Bob Reynolds hain.","New Avengers"],
+["Ava Starr (Ghost) ka role kis ka hai?",["Letitia Wright","Hannah John-Kamen","Florence Pugh","Vanessa Kirby"],1,"Deewaron se guzar sakti hain.","Hannah John-Kamen Ava Starr / Ghost hain.","New Avengers"],
+["Namor ka actor kon hai?",["Winston Duke","Tenoch Huerta Mejía","Pedro Pascal","Channing Tatum"],1,"Talokan ke raja.","Tenoch Huerta Mejía Namor hain.","Avengers"],
+["M'Baku ka role kis ne kiya?",["Winston Duke","Anthony Mackie","Ebon Moss-Bachrach","David Harbour"],0,"Wakanda ke Jabari leader.","Winston Duke M'Baku hain.","Avengers"],
+["Professor X (Charles Xavier) kon hai?",["Ian McKellen","Patrick Stewart","Kelsey Grammer","Alan Cumming"],1,"X-Men ke founder.","Patrick Stewart Professor Charles Xavier hain.","X-Men"],
+["Magneto ka mashhoor actor kon hai?",["Patrick Stewart","James Marsden","Ian McKellen","Tom Hiddleston"],2,"Metal control karne wale mutant.","Ian McKellen Magneto hain.","X-Men"],
+["Cyclops (Scott Summers) ka role kis ka hai?",["James Marsden","Channing Tatum","Joseph Quinn","Wyatt Russell"],0,"Aankhon se laser nikalti hai.","James Marsden Cyclops hain.","X-Men"],
+["Gambit ka actor kon hai?",["Simu Liu","Channing Tatum","Danny Ramirez","Lewis Pullman"],1,"Cards phenkne wale mutant.","Channing Tatum Gambit hain.","X-Men"],
+["Nightcrawler ka role kis ne kiya?",["Alan Cumming","Kelsey Grammer","David Harbour","Paul Rudd"],0,"Teleport hone wale neelay mutant.","Alan Cumming Nightcrawler hain.","X-Men"],
+["Mystique ka actor kon hai?",["Rebecca Romijn","Vanessa Kirby","Florence Pugh","Hannah John-Kamen"],0,"Shape badalne wali mutant.","Rebecca Romijn Mystique hain.","X-Men"],
+["Beast (Hank McCoy) kon hai?",["Ian McKellen","Kelsey Grammer","Winston Duke","Ebon Moss-Bachrach"],1,"Neelay, genius mutant scientist.","Kelsey Grammer Beast hain.","X-Men"],
+["Peggy Carter ka role kis ka hai?",["Vanessa Kirby","Hayley Atwell","Letitia Wright","Rebecca Romijn"],1,"Steve Rogers ki mohabbat.","Hayley Atwell Peggy Carter hain.","Avengers"],
+["Doomsday se pehle film ka naam kya rakha gaya tha?",["Avengers: Secret Wars","Avengers: The Kang Dynasty","Avengers: Ultron Returns","Avengers: New Era"],1,"Pehla villain Kang tha.","Film pehle 'The Kang Dynasty' thi, phir Doom ke saath naam badla gaya.","Film Facts"],
+["Robert Downey Jr. ki Doom casting kab announce hui?",["July 2024, Comic-Con","January 2023","December 2025","March 2025"],0,"San Diego Comic-Con mein mask utaara gaya tha.","July 2024 ke Comic-Con mein RDJ ne Doom ka mask utaar kar sab ko hairaan kar diya.","Film Facts"],
+["Doomsday ke baad agli Avengers film konsi hai?",["Avengers: Endgame 2","Avengers: Secret Wars","Avengers: Civil War 2","Avengers: Doom Returns"],1,"Naam mein 'Secret' hai.","Agli film Avengers: Secret Wars hai.","Film Facts"],
+["Film mein pehli baar konsi teen teams ek saath screen par aayi?",["Avengers, Guardians, Eternals","Avengers, X-Men, Fantastic Four","X-Men, Defenders, Inhumans","Fantastic Four, Thunderbolts, Wakanda"],1,"Teen alag universes ke heroes.","Avengers, X-Men aur Fantastic Four pehli baar ek saath screen par aaye.","Film Facts"]
+];
+var CHAPTERS=["Chapter 1 · Avengers Assemble","Chapter 2 · Fantastic Four + New Avengers","Chapter 3 · X-Men Multiverse"];
+var PUZZLES=[
+["DOOM","Green cloak aur metal mask wala villain", "Doctor Doom ka short naam"],
+["THOR","Bijli ke devta, hathora uthane wale Avenger","Asgard se aaye hain"],
+["LOKI","God of Mischief, Thor ke bhai","Hari poshaak, seeng wala helmet"],
+["WAKANDA","Black Panther ka mulk","'Wakanda Forever!'"],
+["MUTANT","X-Men kis type ke insaan hain?","Professor X inhi ke leader hain"],
+["AVENGERS","Earth ke sab se taqatwar heroes ki team","Film ke title ka pehla lafz"],
+["LATVERIA","Doctor Doom jis mulk ke hukmaran hain","Naam 'L' se shuru hota hai"],
+["MULTIVERSE","Teen alag universes jahan se heroes aaye","Har universe, ek hi khatra"]
+];
+
+/* ============ STATE (sirf is session ke liye) ============ */
+var S={coins:250,gems:5,hearts:5,unlocked:1,done:{},stars:{},score:0,streak:0,bestStreak:0,
+  redeemed:false,chest:false,spins:0,puzzleAt:0,puzzleDone:0,noAds:false};
+var myCode="DOOM-"+Array.from({length:4},function(){return "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]}).join("");
+document.getElementById("myCode").textContent=myCode;
+
+function $(id){return document.getElementById(id)}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},2600)}
+function rank(){var d=Object.keys(S.done).length;
+  return d>=36?"👑 Doom Slayer":d>=25?"🔥 Multiverse Hero":d>=15?"⚡ Avenger":d>=6?"🛡️ Rising Fan":"⭐ Rookie Fan"}
+function hud(){
+  $("hudCoins").textContent=S.coins.toLocaleString();
+  $("hudGems").textContent=S.gems;
+  $("hudHearts").textContent=S.hearts;
+  $("hudRank").textContent=rank();
+  var d=Object.keys(S.done).length;
+  $("statDone").textContent=d+" / 36";
+  $("statScore").textContent=S.score.toLocaleString();
+  $("statStreak").textContent=S.bestStreak+" 🔥";
+  $("homeProgress").style.width=(d/36*100)+"%";
+  $("homeProgressTxt").textContent=d===0?"Abhi safar shuru nahi hua":d+" levels complete — "+rank();
+  $("btnContinue").textContent=d>=36?"🏆 Saare Levels Complete!":"▶ Level "+Math.min(S.unlocked,36)+" Shuru Karo";
+  $("puzzleProgressTxt").textContent=S.puzzleDone+" / 8 puzzles solve ho gaye";
+}
+function show(name){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});
+  $("scr-"+name).classList.add("on");
+  document.querySelectorAll("nav.bottom button").forEach(function(b){b.classList.toggle("on",b.dataset.go===name)});
+  document.querySelector(".wrap").scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){stopTimer();show(b.dataset.go)})});
+
+/* ============ MODAL + AD DEMO ============ */
+function modal(html){$("modalBox").innerHTML=html;$("overlay").classList.add("on")}
+function closeModal(){$("overlay").classList.remove("on")}
+$("overlay").addEventListener("click",function(e){if(e.target===this&&!adRunning)closeModal()});
+var adRunning=false;
+function showAd(kind,onDone){
+  if(S.noAds&&kind==="interstitial"){onDone&&onDone();return}
+  adRunning=true;
+  var secs=kind==="rewarded"?5:5;
+  modal('<div class="ad-creative"><b>'+(kind==="rewarded"?"REWARDED AD":"AD BREAK")+'</b><span>Ad demo — asal app mein yahan asli ad chalega</span></div>'+
+    '<div class="ad-count" id="adCount">Ad khatam honay mein '+secs+' sec…</div>'+
+    '<div class="progress" style="margin-bottom:16px"><i id="adBar" style="width:0%"></i></div>'+
+    '<button class="btn btn-gold btn-block" id="adClose" disabled>Wait karo…</button>');
+  var left=secs;
+  var iv=setInterval(function(){
+    left--;
+    var bar=$("adBar"),cnt=$("adCount"),btn=$("adClose");
+    if(!bar){clearInterval(iv);adRunning=false;return}
+    bar.style.width=((secs-left)/secs*100)+"%";
+    if(left>0){cnt.textContent="Ad khatam honay mein "+left+" sec…"}
+    else{clearInterval(iv);adRunning=false;cnt.textContent=kind==="rewarded"?"✅ Reward mil gaya!":"✅ Ad khatam!";
+      btn.disabled=false;btn.textContent=kind==="rewarded"?"Reward Lo":"Aage Barho →";
+      btn.onclick=function(){closeModal();onDone&&onDone()}}
+  },1000);
+}
+function rewardModal(icon,title,lines,btnTxt,onBtn){
+  modal('<div class="big-ic">'+icon+'</div><h2>'+title+'</h2><div class="reward-line">'+
+    lines.map(function(l){return '<span class="pill">'+l+'</span>'}).join("")+'</div>'+
+    '<button class="btn btn-gold btn-block" id="mBtn">'+btnTxt+'</button>');
+  $("mBtn").onclick=function(){closeModal();onBtn&&onBtn()};
+}
+
+/* ============ LEVELS MAP ============ */
+function renderLevels(){
+  var html="";
+  for(var c=0;c<3;c++){
+    html+='<div class="chapter"><h3>'+CHAPTERS[c]+'</h3><div class="lvl-grid">';
+    for(var i=c*12;i<c*12+12;i++){
+      var n=i+1,locked=n>S.unlocked,done=!!S.done[n],cur=n===S.unlocked&&!done;
+      var st=S.stars[n]?"★".repeat(S.stars[n])+"☆".repeat(3-S.stars[n]):"";
+      html+='<button class="lvl '+(done?"done":cur?"current":locked?"locked":"")+'" data-lvl="'+n+'" '+(locked?"disabled":"")+'>'+
+        (n%3===0?'<span class="adtag">AD</span>':"")+(locked?"🔒":n)+'<span class="stars">'+st+'</span></button>';
+    }
+    html+="</div></div>";
+  }
+  $("levelMap").innerHTML=html;
+  document.querySelectorAll(".lvl").forEach(function(b){b.addEventListener("click",function(){startLevel(+b.dataset.lvl)})});
+}
+
+/* ============ QUIZ GAME ============ */
+var cur=null,timerIv=null,timeLeft=25,hintUsed=false,fiftyUsed=false,answered=false;
+function stopTimer(){clearInterval(timerIv)}
+function startLevel(n){
+  if(S.hearts<=0){noHearts();return}
+  cur=n;hintUsed=false;fiftyUsed=false;answered=false;
+  var q=QUESTIONS[n-1];
+  var opts=q[1].map(function(t,i){return{t:t,ok:i===q[2]}});
+  for(var i=opts.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=opts[i];opts[i]=opts[j];opts[j]=tmp}
+  $("gameTitle").textContent="Level "+n+" / 36";
+  $("qChapter").textContent=CHAPTERS[Math.floor((n-1)/12)];
+  $("qCat").textContent=q[5];
+  $("qText").textContent=q[0];
+  $("hintBox").className="hintbox";$("hintBox").textContent="💡 Hint: "+q[3];
+  $("feedback").className="feedback";$("feedback").innerHTML="";
+  $("lifeHint").disabled=false;$("lifeFifty").disabled=false;$("lifeSkip").disabled=false;
+  var letters=["A","B","C","D"];
+  $("opts").innerHTML=opts.map(function(o,i){
+    return '<button class="opt" data-ok="'+(o.ok?1:0)+'"><span class="letter">'+letters[i]+'</span>'+o.t+'</button>'}).join("");
+  document.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){answer(b,q)})});
+  show("game");startTimer(q);
+}
+function startTimer(q,keep){
+  stopTimer();if(!keep)timeLeft=25;paintTimer();
+  timerIv=setInterval(function(){
+    timeLeft--;paintTimer();
+    if(timeLeft<=0){stopTimer();if(!answered)timeUp(q)}
+  },1000);
+}
+function paintTimer(){
+  $("timerTxt").textContent=Math.max(timeLeft,0);
+  var bar=$("timerBar");bar.querySelector("i").style.width=(Math.max(timeLeft,0)/25*100)+"%";
+  bar.classList.toggle("low",timeLeft<=7);
+}
+function answer(btn,q){
+  if(answered)return;answered=true;stopTimer();
+  var ok=btn.dataset.ok==="1";
+  document.querySelectorAll(".opt").forEach(function(b){
+    b.disabled=true;
+    if(b.dataset.ok==="1")b.classList.add("correct");
+    else if(b===btn)b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  lockLifelines();
+  if(ok)winLevel(q);else loseLevel(q,"❌ Galat Jawab!");
+}
+function timeUp(q){
+  answered=true;lockLifelines();
+  document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;if(b.dataset.ok==="1")b.classList.add("correct");else b.classList.add("dim")});
+  loseLevel(q,"⏰ Waqt Khatam!");
+}
+function lockLifelines(){$("lifeHint").disabled=true;$("lifeFifty").disabled=true;$("lifeSkip").disabled=true}
+function winLevel(q){
+  var first=!S.done[cur];
+  var coins=first?50:15, pts=100+Math.max(timeLeft,0)*4;
+  var stars=timeLeft>15?3:timeLeft>7?2:1; if(hintUsed)stars=Math.min(stars,2);
+  S.coins+=coins;S.score+=pts;S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);
+  S.done[cur]=true;S.stars[cur]=Math.max(S.stars[cur]||0,stars);
+  if(cur===S.unlocked&&S.unlocked<36)S.unlocked++;
+  if(cur===36&&S.unlocked===36)S.unlocked=37;
+  hud();renderLevels();
+  var fb=$("feedback");fb.className="feedback on good";
+  fb.innerHTML="<h3>✅ Sahi Jawab! "+"★".repeat(stars)+"</h3><p>"+q[4]+"</p>"+
+    '<div class="reward-line" style="justify-content:flex-start"><span class="pill">🪙 +'+coins+' coins</span><span class="pill">⭐ +'+pts+' score</span>'+(S.streak>=3?'<span class="pill">🔥 '+S.streak+' streak</span>':"")+"</div>"+
+    (cur<36?'<button class="btn btn-gold btn-block" id="btnNext">Agla Level →</button>'
+           :'<button class="btn btn-gold btn-block" id="btnNext">🏆 Game Complete!</button>');
+  fb.scrollIntoView({behavior:"smooth",block:"center"});
+  $("btnNext").onclick=function(){
+    if(cur>=36){rewardModal("👑","DOOM SLAYER!",["🏆 36/36 levels","⭐ "+S.score.toLocaleString()+" score"],"Home Par Jao",function(){show("home")});return}
+    var next=cur+1;
+    if(cur%3===0){showAd("interstitial",function(){startLevel(next)})}
+    else startLevel(next);
+  };
+}
+function loseLevel(q,title){
+  S.hearts=Math.max(0,S.hearts-1);S.streak=0;hud();
+  var fb=$("feedback");fb.className="feedback on bad";
+  fb.innerHTML="<h3>"+title+"</h3><p>"+q[4]+"</p>"+
+    '<div class="reward-line" style="justify-content:flex-start"><span class="pill">❤️ '+S.hearts+' hearts bache</span></div>'+
+    (S.hearts>0?'<button class="btn btn-gold btn-block" id="btnRetry">Dobara Try Karo</button>'
+               :'<button class="btn btn-gold btn-block" id="btnRetry">📺 Ad Dekho — Hearts Refill</button>');
+  $("btnRetry").onclick=function(){
+    if(S.hearts>0)startLevel(cur);
+    else showAd("rewarded",function(){S.hearts=5;hud();toast("❤️ Hearts full ho gaye!");startLevel(cur)});
+  };
+}
+function noHearts(){
+  modal('<div class="big-ic">💔</div><h2>Hearts Khatam!</h2><p>Chhota sa ad dekho aur 5 hearts free mein refill kar lo.</p>'+
+    '<button class="btn btn-gold btn-block" id="nhAd">📺 Ad Dekho — 5 Hearts</button>'+
+    '<button class="btn btn-ghost btn-block" id="nhClose" style="margin-top:10px">Baad Mein</button>');
+  $("nhAd").onclick=function(){showAd("rewarded",function(){S.hearts=5;hud();toast("❤️ Hearts full!")})};
+  $("nhClose").onclick=closeModal;
+}
+$("btnQuit").addEventListener("click",function(){stopTimer();show("levels")});
+$("btnContinue").addEventListener("click",function(){
+  if(Object.keys(S.done).length>=36){show("levels");return}
+  startLevel(Math.min(S.unlocked,36));
+});
+$("lifeHint").addEventListener("click",function(){
+  if(hintUsed||answered)return;
+  stopTimer();
+  showAd("rewarded",function(){hintUsed=true;$("hintBox").classList.add("on");$("lifeHint").disabled=true;toast("💡 Hint khul gaya!");
+    if(!answered)startTimer(QUESTIONS[cur-1],true)});
+});
+$("lifeFifty").addEventListener("click",function(){
+  if(fiftyUsed||answered)return;
+  if(S.coins<40){toast("🪙 Coins kam hain — Rewards se kamao!");return}
+  S.coins-=40;fiftyUsed=true;hud();$("lifeFifty").disabled=true;
+  var wrong=[].slice.call(document.querySelectorAll('.opt[data-ok="0"]'));
+  wrong.sort(function(){return Math.random()-.5}).slice(0,2).forEach(function(b){b.classList.add("dim");b.disabled=true});
+  toast("✂️ 2 galat options hat gaye!");
+});
+$("lifeSkip").addEventListener("click",function(){
+  if(answered)return;
+  if(S.gems<2){toast("💎 Gems kam hain — spin ya shop se lo!");return}
+  S.gems-=2;hud();stopTimer();
+  if(cur<36){var next=cur+1;if(cur>=S.unlocked)S.unlocked=next;renderLevels();startLevel(next)}
+  else show("levels");
+});
+
+/* ============ PUZZLE ============ */
+var pWord="",pGuess=[],pSolved=false;
+function startPuzzle(idx){
+  S.puzzleAt=idx%puzzleLen();pSolved=false;pGuess=[];
+  var p=PUZZLES[S.puzzleAt];pWord=p[0];
+  $("puzzleTitle").textContent="Puzzle "+(S.puzzleAt+1)+" / 8";
+  $("puzzleClue").textContent=p[1];
+  $("puzzleHint").className="hintbox";$("puzzleHint").textContent="💡 Hint: "+p[2];
+  $("puzzleFeedback").className="feedback";$("puzzleFeedback").innerHTML="";
+  var letters=pWord.split("");
+  do{letters.sort(function(){return Math.random()-.5})}while(letters.join("")===pWord&&pWord.length>2);
+  $("puzzleTiles").innerHTML=letters.map(function(l,i){return '<button class="tile" data-l="'+l+'" data-i="'+i+'">'+l+'</button>'}).join("");
+  document.querySelectorAll(".tile").forEach(function(t){t.addEventListener("click",function(){
+    if(pSolved||t.classList.contains("used")||pGuess.length>=pWord.length)return;
+    t.classList.add("used");pGuess.push({l:t.dataset.l,tile:t});paintSlots();checkPuzzle();
+  })});
+  paintSlots();show("puzzle");
+}
+function puzzleLen(){return PUZZLES.length}
+function paintSlots(){
+  $("puzzleSlots").innerHTML=pWord.split("").map(function(_,i){
+    return '<div class="slot'+(pGuess[i]?" filled":"")+'">'+(pGuess[i]?pGuess[i].l:"")+"</div>"}).join("");
+}
+function checkPuzzle(){
+  if(pGuess.length<pWord.length)return;
+  var guess=pGuess.map(function(g){return g.l}).join("");
+  var fb=$("puzzleFeedback");
+  if(guess===pWord){
+    pSolved=true;S.coins+=60;S.score+=150;S.puzzleDone=Math.min(8,S.puzzleDone+1);hud();
+    fb.className="feedback on good";
+    fb.innerHTML="<h3>✅ Zabardast! "+pWord+"</h3><p>+60 coins aur +150 score mil gaya.</p>"+
+      '<button class="btn btn-gold btn-block" id="pNext">'+(S.puzzleAt<7?"Agla Puzzle →":"🏆 Saare Puzzles Complete!")+"</button>";
+    $("pNext").onclick=function(){if(S.puzzleAt<7)startPuzzle(S.puzzleAt+1);else show("home")};
+  }else{
+    fb.className="feedback on bad";
+    fb.innerHTML="<h3>❌ Ye nahi hai</h3><p>Letters wapas kar ke dobara try karo — ya hint ke liye ad dekho.</p>";
+  }
+}
+$("btnPuzzle").addEventListener("click",function(){startPuzzle(S.puzzleAt)});
+$("puzzleClear").addEventListener("click",function(){
+  if(pSolved)return;pGuess.forEach(function(g){g.tile.classList.remove("used")});pGuess=[];paintSlots();
+  $("puzzleFeedback").className="feedback";
+});
+$("puzzleHintBtn").addEventListener("click",function(){
+  showAd("rewarded",function(){$("puzzleHint").classList.add("on");toast("💡 Hint khul gaya!")});
+});
+
+/* ============ REWARDS ============ */
+function copyText(txt,msg){
+  function done(){toast(msg||"📋 Copy ho gaya!")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){toast("Copy nahi hua — manually likh lo: "+txt)}ta.remove()}
+}
+$("btnCopyCode").addEventListener("click",function(){copyText(myCode,"📋 Code copy ho gaya: "+myCode)});
+$("btnCopyInvite").addEventListener("click",function(){
+  copyText("🎮 Doomsday Fan Quiz khelo! Avengers: Doomsday ke 36 levels, puzzles aur rewards. Mera code "+myCode+" use karo, dono ko 150 coins milenge! 🪙","📋 Invite message copy ho gaya!");
+});
+$("btnRedeem").addEventListener("click",function(){
+  var v=$("friendCode").value.trim().toUpperCase();
+  if(S.redeemed){toast("✅ Bonus pehle hi le chuke ho");return}
+  if(v===myCode){toast("😅 Apna code khud use nahi kar sakte");return}
+  if(!/^DOOM-[A-Z0-9]{4}$/.test(v)){toast("⚠️ Code DOOM-XXXX format mein likho");return}
+  S.redeemed=true;S.coins+=150;hud();
+  rewardModal("🎉","Bonus Mil Gaya!",["🪙 +150 coins"],"Shukriya!");
+});
+$("btnChest").addEventListener("click",function(){
+  if(S.chest){toast("🧰 Aaj ka chest khul chuka hai — kal phir aana!");return}
+  S.chest=true;S.coins+=100;S.gems+=2;hud();
+  $("chestTxt").textContent="Chest khul gaya! Kal naya chest milega.";
+  $("btnChest").textContent="✅ Khul Gaya";$("btnChest").disabled=true;
+  rewardModal("🧰","Daily Chest!",["🪙 +100 coins","💎 +2 gems"],"Zabardast!");
+});
+var PRIZES=[["🪙 50",50,0],["💎 3",0,3],["🪙 100",100,0],["❤️ Full",0,0],["🪙 20",20,0],["💎 5",0,5],["🪙 200",200,0],["🪙 75",75,0]];
+$("wheelLabels").innerHTML=PRIZES.map(function(p,i){
+  var a=i*45+22.5,rad=a*Math.PI/180,x=50+36*Math.sin(rad),y=50-36*Math.cos(rad);
+  return '<span style="left:'+x+'%;top:'+y+'%;transform:translate(-50%,-50%) rotate('+a+'deg)">'+p[0]+'</span>'}).join("");
+var wheelRot=0,spinning=false;
+$("btnSpin").addEventListener("click",function(){
+  if(spinning)return;
+  if(S.spins>=1){
+    showAd("rewarded",function(){doSpin()});return;
+  }
+  doSpin();
+});
+function doSpin(){
+  spinning=true;S.spins++;
+  var idx=Math.floor(Math.random()*8);
+  wheelRot+=360*5+((360-idx*45-22.5)-(wheelRot%360)+360)%360;
+  $("wheel").style.transform="rotate("+wheelRot+"deg)";
+  $("btnSpin").disabled=true;$("spinTxt").textContent="Wheel ghoom raha hai… 🍀";
+  setTimeout(function(){
+    spinning=false;$("btnSpin").disabled=false;
+    var p=PRIZES[idx];
+    if(idx===3){S.hearts=5}else{S.coins+=p[1];S.gems+=p[2]}
+    hud();
+    $("btnSpin").textContent="📺 Ad Dekho — Ek Aur Spin";
+    $("spinTxt").textContent="Agla spin ad dekhne par milega";
+    rewardModal("🎡","Spin Jeet Gaye!",[p[0]+(idx===3?" hearts":"")],"Reward Lo");
+  },4400);
+}
+
+/* ============ SHOP ============ */
+document.querySelectorAll(".buy").forEach(function(b){b.addEventListener("click",function(){
+  var coins=+b.dataset.coins,gems=+b.dataset.gems,name=b.dataset.name;
+  modal('<div class="big-ic">🛒</div><h2>'+name+'</h2><p>Ye demo version hai. Asal Play Store app mein yahan payment hogi — abhi test ke liye ye pack free le lo.</p>'+
+    '<button class="btn btn-gold btn-block" id="buyDemo">Demo Mein Free Lo</button>'+
+    '<button class="btn btn-ghost btn-block" id="buyCancel" style="margin-top:10px">Cancel</button>');
+  $("buyCancel").onclick=closeModal;
+  $("buyDemo").onclick=function(){
+    S.coins+=coins;S.gems+=gems;
+    if(name.indexOf("No Ads")===0){S.noAds=true;document.querySelectorAll(".ad-slot,.sticky-ad").forEach(function(a){a.style.display="none"});document.body.classList.add("ad-closed");toast("🚫 No Ads on ho gaya — ab ads nahi aayenge!")}
+    hud();closeModal();
+    rewardModal("🎉","Pack Mil Gaya!",(coins?["🪙 +"+coins.toLocaleString()+" coins"]:[]).concat(gems?["💎 +"+gems+" gems"]:[]),"Shukriya!");
+  };
+})});
+$("btnHeartsAd").addEventListener("click",function(){
+  showAd("rewarded",function(){S.hearts=5;hud();toast("❤️ Hearts full ho gaye!")});
+});
+
+$("stickyAdClose").addEventListener("click",function(){
+  $("stickyAd").classList.add("hidden");document.body.classList.add("ad-closed");
+});
+renderLevels();hud();
+</script>
+</body>
+</html>
