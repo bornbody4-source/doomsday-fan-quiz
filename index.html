@@ -84,10 +84,17 @@ h1 .gold{color:var(--gold)}
 .mode-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;margin-bottom:10px}
 .progress{height:12px;background:#0008;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),var(--green),var(--gold));border-radius:99px;transition:width .5s}
-.ad-slot{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;text-align:center;color:var(--muted);background:#ffffff08;overflow:hidden}
-.ad-slot b{display:block;color:var(--gold2);letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-bottom:6px}
-.ad-slot iframe{max-width:100%;border:0}
-.ad-top{margin:2px 0 14px;min-height:70px}
+/* Ad box ad ke size ke mutabiq fit hota hai: koi fixed/min height nahi,
+   box ki height andar aane wale ad content jitni hi rehti hai —
+   na ad crop hota hai, na khali jagah bachti hai. */
+.ad-slot{margin-top:16px;width:100%;max-width:100%;height:auto;border:1px solid var(--line);border-radius:16px;padding:8px;text-align:center;color:var(--muted);background:#ffffff08;overflow:hidden}
+.ad-slot b{display:block;color:var(--gold2);letter-spacing:.14em;font-size:11px;line-height:1;text-transform:uppercase;margin-bottom:6px}
+.ad-top{margin:2px 0 14px;min-height:0;height:fit-content}
+.ad-top .ad-box{width:100%;max-width:100%;height:auto;min-height:0;margin:0 auto;display:block;overflow:hidden}
+.ad-top .ad-box>*{max-width:100%!important;margin-left:auto!important;margin-right:auto!important}
+.ad-top div,.ad-top ins{max-width:100%!important;box-sizing:border-box}
+.ad-top iframe{max-width:100%!important;display:block;margin:0 auto;border:0}
+.ad-top img,.ad-top video{max-width:100%!important;height:auto!important;display:block;margin:0 auto}
 .sec{margin-top:26px}
 .sec-h{font-size:30px}
 .sec-sub{color:var(--muted);margin:-2px 0 14px;line-height:1.5}
@@ -202,7 +209,7 @@ nav.bottom button.on{background:linear-gradient(180deg,#1d5c38,#123d24);color:va
   .wrap{padding:8px 14px 24px}
   .hud{padding:4px 2px}
   .pill{min-height:36px;padding-top:4px;padding-bottom:4px}
-  .ad-top{min-height:56px;margin-bottom:10px;padding:8px 12px 10px}
+  .ad-top{margin-bottom:10px;padding:6px}
   .hero-in{grid-template-columns:1fr;padding:12px 18px 16px;gap:2px}
   .hero-art{order:-1}.hero-art svg{width:80px}
   h1{font-size:36px;margin:6px 0 4px}
@@ -229,9 +236,39 @@ nav.bottom button.on{background:linear-gradient(180deg,#1d5c38,#123d24);color:va
   <!-- Advertisement: header native bar (sirf ek banner ad) -->
   <div class="ad-slot ad-top" aria-label="Advertisement">
     <b>Advertisement</b>
-    <div id="container-9719bad549cda7162866d020cb81b236"></div>
+    <div class="ad-box" id="container-9719bad549cda7162866d020cb81b236"></div>
     <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/9719bad549cda7162866d020cb81b236"></script>
   </div>
+  <script>
+  /* Fixed-size ad iframe box se bara ho to usay ratio barqarar rakh kar
+     box ki width tak chhota kar do, taake pura ad box mein fit ho jaye
+     (crop/overflow na ho) aur box ki height bhi usi hisaab se adjust ho. */
+  (function(){
+    var box=document.querySelector(".ad-top .ad-box");
+    if(!box)return;
+    function fit(){
+      var w=box.clientWidth;
+      if(!w)return;
+      box.querySelectorAll("iframe").forEach(function(f){
+        if(!f.dataset.adWatch){f.dataset.adWatch="1";f.addEventListener("load",fit)}
+        var ow=parseFloat(f.getAttribute("width"))||f.offsetWidth;
+        var oh=parseFloat(f.getAttribute("height"))||f.offsetHeight;
+        if(ow>0&&oh>0&&!f.dataset.adW){f.dataset.adW=ow;f.dataset.adRatio=oh/ow}
+        if(!f.dataset.adW)return;
+        if(parseFloat(f.dataset.adW)>w){
+          f.style.width="100%";
+          f.style.height=Math.round(w*parseFloat(f.dataset.adRatio))+"px";
+        }else{
+          f.style.width="";f.style.height="";
+        }
+      });
+    }
+    new MutationObserver(fit).observe(box,{childList:true,subtree:true});
+    window.addEventListener("resize",fit);
+    setTimeout(fit,1000);setTimeout(fit,3000);
+    fit();
+  })();
+  </script>
 
   <!-- HOME -->
   <section class="screen on" id="scr-home">
